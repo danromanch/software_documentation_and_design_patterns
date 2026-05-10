@@ -1,0 +1,66 @@
+{{define "content"}}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h2 mb-0">{{.Title}}</h1>
+  <div class="btn-group">
+    <a href="/reservations/{{.Reservation.ID}}/edit" class="btn btn-warning">Edit</a>
+    <a href="/reservations" class="btn btn-outline-secondary">← Back</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-primary text-white"><strong>Guest</strong></div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-5">Name</dt>
+          <dd class="col-7">{{.Reservation.GuestName}}</dd>
+          <dt class="col-5">Guests</dt>
+          <dd class="col-7">{{.Reservation.GuestCount}}</dd>
+          <dt class="col-5">Status</dt>
+          <dd class="col-7">
+            {{if eq .Reservation.Status "confirmed"}}
+              <span class="badge bg-success">confirmed</span>
+            {{else if eq .Reservation.Status "cancelled"}}
+              <span class="badge bg-danger">cancelled</span>
+            {{else}}
+              <span class="badge bg-warning text-dark">{{.Reservation.Status}}</span>
+            {{end}}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card shadow-sm h-100">
+      <div class="card-header bg-dark text-white"><strong>Booking Details</strong></div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-5">Hotel</dt>
+          <dd class="col-7"><a href="/hotels/{{.Reservation.HotelID}}">{{.Reservation.Hotel.Name}}</a></dd>
+          <dt class="col-5">Chain</dt>
+          <dd class="col-7">{{.Reservation.Hotel.HotelChain.Name}}</dd>
+          <dt class="col-5">Room</dt>
+          <dd class="col-7">{{.Reservation.Room.Type}}, Floor {{.Reservation.Room.Floor}}</dd>
+          <dt class="col-5">Price/night</dt>
+          <dd class="col-7">${{printf "%.2f" .Reservation.Room.PricePerNight}}</dd>
+          <dt class="col-5">Check-in</dt>
+          <dd class="col-7">{{.Reservation.CheckIn.Format "Monday, 2 January 2006"}}</dd>
+          <dt class="col-5">Check-out</dt>
+          <dd class="col-7">{{.Reservation.CheckOut.Format "Monday, 2 January 2006"}}</dd>
+          <dt class="col-5">Total Price</dt>
+          <dd class="col-7 fs-5"><strong>${{printf "%.2f" .Reservation.TotalPrice}}</strong></dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mt-4">
+  <form method="post" action="/reservations/{{.Reservation.ID}}/delete"
+        onsubmit="return confirm('Permanently delete this reservation?')">
+    <button type="submit" class="btn btn-danger">Delete Reservation</button>
+  </form>
+</div>
+{{end}}

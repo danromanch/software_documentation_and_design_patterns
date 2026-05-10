@@ -1,0 +1,78 @@
+{{define "content"}}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h2 mb-0">{{.Title}}</h1>
+  <a href="/reservations" class="btn btn-outline-secondary">← Back</a>
+</div>
+
+{{if .Error}}
+<div class="alert alert-danger">{{.Error}}</div>
+{{end}}
+
+<div class="card shadow-sm">
+  <div class="card-body">
+    {{if .Reservation}}
+    <form method="post" action="/reservations/{{.Reservation.ID}}/update">
+    {{else}}
+    <form method="post" action="/reservations">
+    {{end}}
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Guest Name</label>
+        <input type="text" name="guest_name" class="form-control"
+               value="{{if .Reservation}}{{.Reservation.GuestName}}{{end}}"
+               placeholder="Full name" required>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label fw-semibold">Room</label>
+        <select name="room_id" class="form-select" required>
+          <option value="">— Select a room —</option>
+          {{range .Rooms}}
+          <option value="{{.ID}}"
+            {{if $.Reservation}}{{if eq $.Reservation.RoomID .ID}}selected{{end}}{{end}}>
+            {{.Hotel.Name}} &mdash; {{.Type}}, Floor {{.Floor}} &nbsp; (${{printf "%.0f" .PricePerNight}}/night)
+          </option>
+          {{end}}
+        </select>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label fw-semibold">Check-in Date</label>
+          <input type="date" name="check_in" class="form-control"
+                 value="{{if .Reservation}}{{.Reservation.CheckIn.Format "2006-01-02"}}{{end}}" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label fw-semibold">Check-out Date</label>
+          <input type="date" name="check_out" class="form-control"
+                 value="{{if .Reservation}}{{.Reservation.CheckOut.Format "2006-01-02"}}{{end}}" required>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 mb-3">
+          <label class="form-label fw-semibold">Guest Count</label>
+          <input type="number" name="guest_count" class="form-control" min="1" max="20"
+                 value="{{if .Reservation}}{{.Reservation.GuestCount}}{{else}}1{{end}}" required>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label class="form-label fw-semibold">Status</label>
+          <select name="status" class="form-select">
+            <option value="confirmed" {{if .Reservation}}{{if eq .Reservation.Status "confirmed"}}selected{{end}}{{end}}>Confirmed</option>
+            <option value="pending"   {{if .Reservation}}{{if eq .Reservation.Status "pending"}}selected{{end}}{{end}}>Pending</option>
+            <option value="cancelled" {{if .Reservation}}{{if eq .Reservation.Status "cancelled"}}selected{{end}}{{end}}>Cancelled</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="alert alert-info small mb-3">
+        Total price is calculated automatically from the room rate × number of nights.
+      </div>
+
+      <button type="submit" class="btn btn-primary px-4">
+        {{if .Reservation}}Update{{else}}Create{{end}} Reservation
+      </button>
+    </form>
+  </div>
+</div>
+{{end}}

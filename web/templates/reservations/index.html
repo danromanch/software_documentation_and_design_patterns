@@ -1,0 +1,64 @@
+{{define "content"}}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h2 mb-0">{{.Title}}</h1>
+  <a href="/reservations/new" class="btn btn-primary">+ New Reservation</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>Guest</th>
+          <th>Hotel</th>
+          <th>Room</th>
+          <th>Check-in</th>
+          <th>Check-out</th>
+          <th>Guests</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{range .Reservations}}
+        <tr>
+          <td class="text-muted small">{{.ID}}</td>
+          <td><strong>{{.GuestName}}</strong></td>
+          <td>{{.Hotel.Name}}</td>
+          <td>{{.Room.Type}}, fl.{{.Room.Floor}}</td>
+          <td>{{.CheckIn.Format "02 Jan 2006"}}</td>
+          <td>{{.CheckOut.Format "02 Jan 2006"}}</td>
+          <td>{{.GuestCount}}</td>
+          <td><strong>${{printf "%.2f" .TotalPrice}}</strong></td>
+          <td>
+            {{if eq .Status "confirmed"}}
+              <span class="badge bg-success">confirmed</span>
+            {{else if eq .Status "cancelled"}}
+              <span class="badge bg-danger">cancelled</span>
+            {{else}}
+              <span class="badge bg-warning text-dark">{{.Status}}</span>
+            {{end}}
+          </td>
+          <td>
+            <div class="btn-group btn-group-sm">
+              <a href="/reservations/{{.ID}}" class="btn btn-outline-secondary">View</a>
+              <a href="/reservations/{{.ID}}/edit" class="btn btn-outline-warning">Edit</a>
+              <form method="post" action="/reservations/{{.ID}}/delete" class="d-inline"
+                    onsubmit="return confirm('Delete reservation for {{.GuestName}}?')">
+                <button type="submit" class="btn btn-outline-danger">Del</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {{else}}
+        <tr>
+          <td colspan="10" class="text-center text-muted py-4">No reservations yet.</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</div>
+{{end}}
