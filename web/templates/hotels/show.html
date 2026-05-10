@@ -1,0 +1,89 @@
+{{define "content"}}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h1 class="h2 mb-0">{{.Hotel.Name}}</h1>
+    <p class="text-muted mb-0">{{.Hotel.HotelChain.Name}} &bull; {{.Hotel.City}}</p>
+  </div>
+  <a href="/hotels" class="btn btn-outline-secondary">← Back</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-primary text-white"><strong>Hotel Info</strong></div>
+      <div class="card-body">
+        <dl class="row mb-0">
+          <dt class="col-5">Stars</dt>
+          <dd class="col-7 text-warning">{{stars .Hotel.StarRating}}</dd>
+          <dt class="col-5">City</dt>
+          <dd class="col-7">{{.Hotel.City}}</dd>
+          <dt class="col-5">Address</dt>
+          <dd class="col-7">{{.Hotel.Address}}</dd>
+          <dt class="col-5">Chain</dt>
+          <dd class="col-7">{{.Hotel.HotelChain.Name}}</dd>
+          <dt class="col-5">Country</dt>
+          <dd class="col-7">{{.Hotel.HotelChain.Country}}</dd>
+          <dt class="col-5">Status</dt>
+          <dd class="col-7">
+            {{if eq .Hotel.Status "active"}}
+              <span class="badge bg-success">active</span>
+            {{else}}
+              <span class="badge bg-danger">{{.Hotel.Status}}</span>
+            {{end}}
+          </dd>
+          <dt class="col-5">Avg Rating</dt>
+          <dd class="col-7">
+            {{if gt .AverageRating 0.0}}
+              <strong>{{printf "%.1f" .AverageRating}}</strong> / 10
+            {{else}}
+              <span class="text-muted">No reviews</span>
+            {{end}}
+          </dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card shadow-sm mb-4">
+      <div class="card-header bg-dark text-white"><strong>Rooms ({{len .Hotel.Rooms}})</strong></div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr><th>Type</th><th>Floor</th><th>Price / Night</th></tr>
+          </thead>
+          <tbody>
+            {{range .Hotel.Rooms}}
+            <tr>
+              <td>{{.Type}}</td>
+              <td>{{.Floor}}</td>
+              <td><strong>${{printf "%.2f" .PricePerNight}}</strong></td>
+            </tr>
+            {{else}}
+            <tr><td colspan="3" class="text-muted text-center py-3">No rooms listed.</td></tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-header"><strong>Reviews ({{len .Hotel.Reviews}})</strong></div>
+      <div class="card-body">
+        {{range .Hotel.Reviews}}
+        <div class="d-flex gap-3 mb-3 pb-3 border-bottom">
+          <div class="flex-shrink-0">
+            <span class="badge bg-primary fs-6">{{printf "%.1f" .Rating}}</span>
+          </div>
+          <div>
+            <p class="mb-0">{{if .Comment}}{{.Comment}}{{else}}<em class="text-muted">No comment.</em>{{end}}</p>
+          </div>
+        </div>
+        {{else}}
+        <p class="text-muted mb-0">No reviews yet.</p>
+        {{end}}
+      </div>
+    </div>
+  </div>
+</div>
+{{end}}
