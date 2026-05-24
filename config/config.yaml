@@ -1,0 +1,13 @@
+strategy: redis  # options: console, kafka, redis
+
+data:
+  input_file: data/crimes.csv
+  limit: 100
+
+kafka:
+  broker: localhost:9092
+  topic: chicago_crimes
+
+redis:
+  addr: localhost:6379
+  key: chicago_crimes
